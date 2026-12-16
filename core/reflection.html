@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Итоги дня{% endblock %}
+{% block content %}
+<div class="page-head"><h1>🌙 Итоги дня</h1><span class="muted">{{ today|date:"j E" }}</span></div>
+<form method="post" class="card form" novalidate>{% csrf_token %}
+ {% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+ <button class="btn btn-primary btn-block">Сохранить итоги</button></form>
+{% if history %}<h2 class="sec">Прошлые дни</h2>{% for r in history %}<div class="card refl"><b>{{ r.date|date:"j E, l" }}</b>{% if r.went_well %}<p>✅ {{ r.went_well }}</p>{% endif %}{% if r.unfinished %}<p>⏳ {{ r.unfinished }}</p>{% endif %}{% if r.tomorrow %}<p>➡️ {{ r.tomorrow }}</p>{% endif %}</div>{% endfor %}{% endif %}
+{% endblock %}

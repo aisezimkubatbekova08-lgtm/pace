@@ -1,0 +1,4 @@
+<h2 class="sec">{{ title }}</h2>
+<div class="theme-grid">{% for t in themes %}
+ <div class="theme-card {% if t.key == current %}current{% endif %}" data-vars="{{ t.css }}" style="{{ t.css }}"><div class="tc-prev"><i></i><i></i><i></i></div><b>{{ t.name }}</b>
+  <form method="post" action="{% url 'themes:apply' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ t.key }}"><button class="btn btn-primary btn-sm">{% if t.key == current %}✓ Активна{% else %}Применить{% endif %}</button></form></div>{% endfor %}</div>

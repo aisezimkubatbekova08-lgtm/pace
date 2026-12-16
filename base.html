@@ -1,0 +1,119 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cd6">
+<link rel="manifest" href="{% url 'core:manifest' %}">
+<link rel="apple-touch-icon" href="{% static 'images/icons/apple-touch-icon.png' %}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pace">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>{% block title %}Pace{% endblock %} · Pace</title>
+<link rel="icon" href="{% static 'images/favicon.png' %}">
+<link rel="stylesheet" href="{% static 'css/themes.css' %}">
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/planner.css' %}">
+<link rel="stylesheet" href="{% static 'css/habits.css' %}">
+<link rel="stylesheet" href="{% static 'css/focus.css' %}">
+<link rel="stylesheet" href="{% static 'css/statistics.css' %}">
+<link rel="stylesheet" href="{% static 'css/garden.css' %}">
+<link rel="stylesheet" href="{% static 'css/mood.css' %}">
+<link rel="stylesheet" href="{% static 'css/pwa.css' %}">
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+<style id="theme-vars">:root{ {{ theme_css|safe }} }</style>
+{% block head %}{% endblock %}
+</head>
+<body data-auth="{% if user.is_authenticated %}1{% else %}0{% endif %}" data-theme-css="{{ theme_css }}">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 21V10M12 21V3M19 21v-7"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+ <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.3 2 4 2s3-.5 4-2M9 9.5h.01M15 9.5h.01"/></symbol>
+ <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M12 21v-8M12 13c0-4 3-6 8-6 0 4-3 6-8 6zM12 15c0-3-2-5-7-5 0 3 2 5 7 5z"/></symbol>
+ <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+</svg>
+
+<div id="splash" hidden><img src="{% static 'images/logo.png' %}" alt="Pace"><div class="spin"></div></div>
+<div id="loading-bar"></div>
+
+{% block body %}
+{% if user.is_authenticated %}
+{% with ns=request.resolver_match.namespace url=request.resolver_match.url_name %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="{% url 'core:dashboard' %}"><img src="{% static 'images/logo.png' %}" alt=""><span>Pace</span></a>
+    <nav>
+      <a href="{% url 'core:dashboard' %}" class="{% if url == 'dashboard' %}active{% endif %}"><svg class="ic"><use href="#i-home"/></svg>Главная</a>
+      <a href="{% url 'core:tasks' %}" class="{% if ns == 'core' and url != 'dashboard' and url != 'more' %}active{% endif %}"><svg class="ic"><use href="#i-list"/></svg>Дела</a>
+      <a href="{% url 'planner:week' %}" class="{% if ns == 'planner' %}active{% endif %}"><svg class="ic"><use href="#i-cal"/></svg>Неделя</a>
+      <a href="{% url 'habits:index' %}" class="{% if ns == 'habits' %}active{% endif %}"><svg class="ic"><use href="#i-check"/></svg>Привычки</a>
+      <a href="{% url 'focus:index' %}" class="{% if ns == 'focus' %}active{% endif %}"><svg class="ic"><use href="#i-timer"/></svg>Фокус</a>
+      <a href="{% url 'statistics:index' %}" class="{% if ns == 'statistics' %}active{% endif %}"><svg class="ic"><use href="#i-chart"/></svg>Статистика</a>
+      <a href="{% url 'goals:index' %}" class="{% if ns == 'goals' %}active{% endif %}"><svg class="ic"><use href="#i-target"/></svg>Цели</a>
+      <a href="{% url 'mood:index' %}" class="{% if ns == 'mood' %}active{% endif %}"><svg class="ic"><use href="#i-smile"/></svg>Настроение</a>
+      <a href="{% url 'garden:index' %}" class="{% if ns == 'garden' %}active{% endif %}"><svg class="ic"><use href="#i-leaf"/></svg>Сад</a>
+      <a href="{% url 'themes:studio' %}" class="{% if ns == 'themes' %}active{% endif %}"><svg class="ic"><use href="#i-palette"/></svg>Pace Studio</a>
+      <a href="{% url 'notifications:index' %}" class="{% if ns == 'notifications' %}active{% endif %}"><svg class="ic"><use href="#i-bell"/></svg>Уведомления<b class="dot" data-notif-badge {% if not unread_count %}hidden{% endif %}>{{ unread_count }}</b></a>
+    </nav>
+    <div class="side-foot">
+      <a href="{% url 'accounts:profile' %}"><svg class="ic"><use href="#i-user"/></svg>{{ user.username }}</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkbtn">Выйти</button></form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <a class="brand mob" href="{% url 'core:dashboard' %}"><img src="{% static 'images/logo.png' %}" alt="Pace"><span>Pace</span></a>
+      <form class="search" action="{% url 'core:search' %}" method="get"><svg class="ic"><use href="#i-search"/></svg><input name="q" placeholder="Поиск задач, событий, привычек…" value="{{ request.GET.q }}" aria-label="Поиск"></form>
+      <a class="icon-btn" href="{% url 'garden:index' %}" aria-label="Мой сад"><svg class="ic"><use href="#i-leaf"/></svg></a>
+      <a class="icon-btn" href="{% url 'notifications:index' %}" aria-label="Уведомления"><svg class="ic"><use href="#i-bell"/></svg><b class="dot" data-notif-badge {% if not unread_count %}hidden{% endif %}>{{ unread_count }}</b></a>
+      <a class="icon-btn" href="{% url 'accounts:profile' %}" aria-label="Профиль"><svg class="ic"><use href="#i-user"/></svg></a>
+    </header>
+    {% include 'partials/messages.html' %}
+    <main class="page">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<nav class="bottom">
+  <a href="{% url 'core:dashboard' %}" class="{% if url == 'dashboard' %}active{% endif %}"><svg class="ic"><use href="#i-home"/></svg><span>Главная</span></a>
+  <a href="{% url 'planner:week' %}" class="{% if ns == 'planner' %}active{% endif %}"><svg class="ic"><use href="#i-cal"/></svg><span>Неделя</span></a>
+  <a href="{% url 'habits:index' %}" class="{% if ns == 'habits' %}active{% endif %}"><svg class="ic"><use href="#i-check"/></svg><span>Привычки</span></a>
+  <a href="{% url 'focus:index' %}" class="{% if ns == 'focus' %}active{% endif %}"><svg class="ic"><use href="#i-timer"/></svg><span>Фокус</span></a>
+  <a href="{% url 'statistics:index' %}" class="{% if ns == 'statistics' %}active{% endif %}"><svg class="ic"><use href="#i-chart"/></svg><span>Статистика</span></a>
+  <a href="{% url 'core:more' %}" class="{% if url == 'more' or ns == 'goals' or ns == 'mood' or ns == 'garden' or ns == 'themes' or ns == 'notifications' %}active{% endif %}"><svg class="ic"><use href="#i-grid"/></svg><span>Ещё</span></a>
+</nav>
+{% if pending_reward %}
+<div id="reward" role="dialog" aria-modal="true" data-seen="{% url 'garden:reward_seen' pending_reward.pk %}">
+  <div class="reward-card"><div class="reward-emoji">{{ pending_reward.emoji }}</div>
+   <h2>Молодец! {{ pending_reward.milestone }} {% if pending_reward.milestone == 3 %}дня{% else %}дней{% endif %} подряд 🎉</h2>
+   <p>«{{ pending_reward.habit_name }}»</p><p class="muted">{{ pending_reward.text }}</p>
+   <p class="prize">Приз: <b>{{ pending_reward.emoji }} {{ pending_reward.title }}</b> в вашем саду и <b>+{{ pending_reward.seeds }} 🌱</b></p>
+   <div class="row gap center-row"><a class="btn btn-primary" href="{% url 'garden:index' %}" data-reward-close>В сад</a><button class="btn btn-ghost" data-reward-close type="button">Спасибо!</button></div></div>
+</div>
+{% endif %}
+{% endwith %}
+{% else %}
+<main class="auth-page">
+  {% include 'partials/messages.html' %}
+  {% block auth %}{% endblock %}
+</main>
+{% endif %}
+{% endblock %}
+
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/themes.js' %}"></script>
+{% if user.is_authenticated %}<script src="{% static 'js/notifications.js' %}" data-poll="{% url 'notifications:poll' %}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

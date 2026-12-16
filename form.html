@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><a class="back" href="{{ back }}" aria-label="Назад">‹</a><h1>{{ title }}</h1></div>
+<form method="post" class="card form" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="err">{{ form.non_field_errors }}</div>{% endif %}
+  {% for f in form %}
+  <div class="field {% if f.field.widget.input_type == 'checkbox' %}inline{% endif %}">
+    <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+    {% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}
+    {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary btn-block">Сохранить</button>
+</form>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/planner.js' %}"></script><script src="{% static 'js/habits.js' %}"></script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Профиль</h1></div>
+<div class="card" id="install-card"><b>📱 Pace как приложение</b>
+ <p class="muted">Добавьте Pace на экран телефона — откроется как настоящее приложение, без адресной строки.</p>
+ <button class="btn btn-primary" id="install-btn" hidden type="button">Установить Pace</button>
+ <small class="muted" id="install-hint"><b>Android (Chrome):</b> меню ⋮ → «Установить приложение». <b>iPhone (Safari):</b> «Поделиться» → «На экран Домой».</small></div>
+<div class="card form"><div class="row gap"><div class="avatar">{{ profile.name|slice:":1"|upper }}</div><div><b>{{ profile.name }}</b><div class="muted">@{{ user.username }} · с нами с {{ user.date_joined|date:"j E Y" }}</div></div></div>
+<form method="post" novalidate>{% csrf_token %}
+ {% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endfor %}
+ <button class="btn btn-primary btn-block">Сохранить</button></form>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-block">Выйти из аккаунта</button></form></div>
+{% endblock %}

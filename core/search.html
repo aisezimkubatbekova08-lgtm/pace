@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Поиск{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Поиск</h1></div>
+{% if not q %}{% include 'partials/empty.html' with emoji='🔎' title='Что ищем?' text='Введите запрос в строке поиска: найдём задачи, события, привычки и цели.' %}
+{% elif not res.count %}{% include 'partials/empty.html' with emoji='🍃' title='Ничего не найдено' text='Попробуйте другой запрос.' %}
+{% else %}
+ {% if res.tasks %}<h2 class="sec">Задачи</h2><div class="card">{% for t in res.tasks %}<a class="item" href="{% url 'core:task_edit' t.pk %}"><span class="grow">{{ t.title }}</span><small class="muted">{{ t.due_date|date:"j b" }}</small></a>{% endfor %}</div>{% endif %}
+ {% if res.events %}<h2 class="sec">События</h2><div class="card">{% for e in res.events %}<a class="item" href="{% url 'planner:edit' e.pk %}"><span class="grow">{{ e.title }}</span><small class="muted">{{ e.date|date:"j b" }} {{ e.start_time|time:"H:i" }}</small></a>{% endfor %}</div>{% endif %}
+ {% if res.habits %}<h2 class="sec">Привычки</h2><div class="card">{% for h in res.habits %}<a class="item" href="{% url 'habits:detail' h.pk %}"><span class="grow">{{ h.icon }} {{ h.name }}</span></a>{% endfor %}</div>{% endif %}
+ {% if res.goals %}<h2 class="sec">Цели</h2><div class="card">{% for g in res.goals %}<a class="item" href="{% url 'goals:detail' g.pk %}"><span class="grow">{{ g.icon }} {{ g.title }}</span></a>{% endfor %}</div>{% endif %}
+{% endif %}
+{% endblock %}

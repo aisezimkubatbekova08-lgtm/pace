@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ g.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><a class="back" href="{% url 'goals:index' %}">‹</a><h1>{{ g.icon }} {{ g.title }}</h1><a class="mini" href="{% url 'goals:edit' g.pk %}">✎</a><a class="mini" href="{% url 'goals:delete' g.pk %}">🗑</a></div>
+<div class="card"><div class="row between"><b>Прогресс</b><b>{{ g.percent }}%</b></div><div class="bar lg"><i data-w="{{ g.percent }}"></i></div><small class="muted">{{ g.done }} из {{ g.total }} этапов{% if g.deadline %} · дедлайн {{ g.deadline|date:"j E Y" }}{% endif %}</small>{% if g.description %}<p>{{ g.description }}</p>{% endif %}{% if g.percent == 100 %}<p class="win">🎉 Цель достигнута!</p>{% endif %}</div>
+<h2 class="sec">Этапы</h2>
+<div class="card">
+ {% for s in g.steps.all %}
+ <div class="item {% if s.done %}is-done{% endif %}">
+  <form method="post" action="{% url 'goals:step_toggle' s.pk %}">{% csrf_token %}<button class="check {% if s.done %}on{% endif %}" aria-label="Отметить">{% if s.done %}✓{% endif %}</button></form>
+  <form class="grow" method="post" action="{% url 'goals:step_rename' s.pk %}">{% csrf_token %}<input class="input ghost" name="title" value="{{ s.title }}" maxlength="120" aria-label="Название этапа" onchange="this.form.submit()"></form>
+  <form method="post" action="{% url 'goals:step_delete' s.pk %}">{% csrf_token %}<button class="mini" aria-label="Удалить этап">✕</button></form>
+ </div>
+ {% empty %}<p class="muted">Этапов пока нет — добавьте первый ниже.</p>{% endfor %}
+ <form class="quick" method="post" action="{% url 'goals:step_add' g.pk %}">{% csrf_token %}<input class="input" name="title" maxlength="120" placeholder="Новый этап…" aria-label="Новый этап"><button class="btn btn-primary btn-sm">＋</button></form>
+</div>
+{% endblock %}

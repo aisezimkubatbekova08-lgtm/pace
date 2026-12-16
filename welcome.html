@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Your Life, Your Rhythm{% endblock %}
+{% block body %}
+<main class="welcome">
+  <svg class="w-bg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a4f5"/><stop offset=".55" stop-color="#e4d6fb"/><stop offset="1" stop-color="#fbe3f0"/></linearGradient>
+      <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7fd1"/><stop offset="1" stop-color="#c5b4ef"/></linearGradient>
+      <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a493e0"/><stop offset="1" stop-color="#d9cdf6"/></linearGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#sky)"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="70" cy="170" rx="60" ry="22"/><ellipse cx="110" cy="155" rx="40" ry="22"/><ellipse cx="330" cy="260" rx="62" ry="22"/><ellipse cx="300" cy="245" rx="36" ry="20"/><ellipse cx="60" cy="400" rx="50" ry="16" opacity=".7"/></g>
+    <g fill="#fff"><path d="M60 90l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M330 120l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M200 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+    <path d="M0 520 L90 400 L150 470 L240 340 L330 460 L400 400 V800 H0z" fill="url(#m1)"/>
+    <path d="M0 560 L70 480 L140 540 L230 450 L320 540 L400 480 V800 H0z" fill="url(#m2)"/>
+    <path d="M0 620 Q120 560 200 620 T400 600 V800 H0z" fill="#cbbdf2"/>
+    <path d="M150 800 C170 740 260 730 230 680 C210 640 120 650 170 600 C200 575 250 585 260 585" stroke="#f6eefe" stroke-width="42" fill="none" stroke-linecap="round"/>
+    <g fill="#6a8f9a"><path d="M40 640l22-70 22 70z"/><path d="M70 660l18-56 18 56z"/><path d="M330 650l22-70 22 70z"/><path d="M300 670l16-50 16 50z"/><path d="M360 690l18-56 18 56z"/></g>
+  </svg>
+  <div class="w-content">
+    <img class="w-logo" src="{% static 'images/logo.png' %}" alt="Pace">
+    <h1>Pace</h1>
+    <p class="w-slogan">Your Life, Your Rhythm</p>
+    <div class="w-bottom">
+      <p>Plan. Focus. Grow.</p>
+      <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">Get Started →</a>
+      <a class="w-login" href="{% url 'accounts:login' %}">Уже есть аккаунт? Войти</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

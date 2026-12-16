@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Pace Studio{% endblock %}
+{% block content %}
+<div class="page-head"><h1>🎨 Pace Studio</h1><form method="post" action="{% url 'themes:reset' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">Сбросить</button></form></div>
+<p class="muted">Нажмите на карточку для предпросмотра на всём приложении, затем «Применить», чтобы сохранить тему в аккаунте.</p>
+{% include 'themes/_grid.html' with title='Готовые темы' themes=base %}
+{% for name, ts in collections %}{% include 'themes/_grid.html' with title=name themes=ts %}{% endfor %}
+{% if customs %}<h2 class="sec">Мои темы</h2><div class="theme-grid">{% for t in customs %}
+ <div class="theme-card {% if t.key == current %}current{% endif %}" data-vars="{{ t.css }}" style="{{ t.css }}"><div class="tc-prev"><i></i><i></i><i></i></div><b>{{ t.name }}</b>
+  <div class="row gap"><form method="post" action="{% url 'themes:apply_custom' t.id %}">{% csrf_token %}<button class="btn btn-primary btn-sm">Применить</button></form><form method="post" action="{% url 'themes:delete_custom' t.id %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" aria-label="Удалить">🗑</button></form></div></div>{% endfor %}</div>{% endif %}
+<h2 class="sec">Конструктор темы</h2>
+<form method="post" action="{% url 'themes:save_custom' %}" class="card form builder" id="builder">{% csrf_token %}
+ <div class="field"><label for="b-name">Название</label><input class="input" id="b-name" name="name" maxlength="40" placeholder="Моя тема" required></div>
+ <div class="colors">
+  <label>Фон<input type="color" name="bg" value="{{ defaults.bg }}"></label>
+  <label>Основной<input type="color" name="primary" value="{{ defaults.primary }}"></label>
+  <label>Дополнительный<input type="color" name="secondary" value="{{ defaults.secondary }}"></label>
+  <label>Карточки<input type="color" name="card" value="{{ defaults.card }}"></label>
+  <label>Текст<input type="color" name="text" value="{{ defaults.text }}"></label>
+  <label>Акцент<input type="color" name="accent" value="{{ defaults.accent }}"></label>
+ </div>
+ <div class="theme-card live" id="b-prev"><div class="tc-prev"><i></i><i></i><i></i></div><b>Предпросмотр</b><small>Так будут выглядеть карточки и кнопки</small><span class="btn btn-primary btn-sm">Кнопка</span></div>
+ <label class="inline"><input type="checkbox" name="apply" value="1" checked> Сразу применить</label>
+ <div class="row gap"><button type="button" class="btn btn-ghost" id="b-try">Попробовать везде</button><button class="btn btn-primary grow">Сохранить тему</button></div>
+</form>
+{% endblock %}

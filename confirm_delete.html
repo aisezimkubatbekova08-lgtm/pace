@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card center-card"><div class="empty-ic">🗑️</div><h2>{{ title }}</h2><p class="muted">«{{ obj }}»</p>
+<form method="post" class="row gap">{% csrf_token %}<a class="btn btn-ghost" href="{{ back }}">Отмена</a><button class="btn btn-danger">Удалить</button></form></div>
+{% endblock %}

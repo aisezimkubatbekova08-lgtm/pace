@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Настроение{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Настроение</h1><span class="muted">{{ sel|date:"j E" }}</span></div>
+<form method="post" class="card form" novalidate>{% csrf_token %}<input type="hidden" name="date" value="{{ sel|date:'Y-m-d' }}">
+ <h3>Как вы себя чувствуете?</h3>
+ <div class="moods">{% for k,e,n,v in levels %}<label class="mood"><input type="radio" name="level" value="{{ k }}" {% if current.level == k %}checked{% endif %}><span><em>{{ e }}</em>{{ n }}</span></label>{% endfor %}</div>
+ <div class="field"><label for="note">Короткая заметка</label><input class="input" id="note" name="note" maxlength="280" value="{{ current.note }}" placeholder="Что повлияло на настроение?"></div>
+ <button class="btn btn-primary btn-block">Сохранить</button>
+ <small class="muted">Это просто дневник состояния — не медицинская оценка.</small></form>
+<div class="card"><div class="row between"><a class="btn btn-ghost btn-sm" href="?date={{ prev|date:'Y-m-d' }}">‹</a><b>{{ month_name }}</b>{% if can_next %}<a class="btn btn-ghost btn-sm" href="?date={{ next|date:'Y-m-d' }}">›</a>{% else %}<span style="width:44px"></span>{% endif %}</div>
+ <div class="cal"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+ {% for w in weeks %}{% for c in w %}{% if c.future or not c.in %}<div class="cd off">{% if c.in %}{{ c.d.day }}{% endif %}</div>{% else %}<a class="cd {% if c.sel %}sel{% endif %}" href="?date={{ c.d|date:'Y-m-d' }}">{{ c.d.day }}<em>{% if c.e %}{{ c.e.emoji }}{% endif %}</em></a>{% endif %}{% endfor %}{% endfor %}</div></div>
+<div class="card"><h3>Последние 30 дней</h3>{% if has_data %}<div class="chart"><canvas id="mood-chart"></canvas></div>{% else %}{% include 'partials/empty.html' with emoji='🙂' title='Пока нет записей' text='Отметьте настроение сегодня — график появится сам.' %}{% endif %}</div>
+{{ chart|json_script:"mood-data" }}
+{% endblock %}
+{% block scripts %}{% load static %}{% if has_data %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script src="{% static 'js/statistics.js' %}" data-mood="1"></script>{% endif %}{% endblock %}

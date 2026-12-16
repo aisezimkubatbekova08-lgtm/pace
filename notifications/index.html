@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Уведомления</h1><a class="fab-sm" href="{% url 'notifications:reminder_add' %}" aria-label="Новое напоминание"><svg class="ic"><use href="#i-plus"/></svg></a></div>
+<div class="card" id="perm-card"><div class="row between gap"><div><b>Уведомления браузера</b><div class="muted" id="perm-state">Проверяем…</div></div><button class="btn btn-soft btn-sm" id="perm-btn" hidden>Включить</button></div>
+ <small class="muted">Pace не показывает системные уведомления без вашего согласия. Напоминания срабатывают, пока приложение открыто в браузере.</small></div>
+<div class="sec-head"><h2>Напоминания</h2><a href="{% url 'notifications:reminder_add' %}">Создать ＋</a></div>
+<div class="card">{% for r in reminders %}
+ <div class="item {% if not r.enabled or r.fired %}off{% endif %}"><div class="grow"><b>{{ r.title }}</b><small class="muted">{{ r.remind_at|date:"j E, H:i" }} · {{ r.get_lead_minutes_display }}{% if r.task %} · {{ r.task.title }}{% endif %}{% if r.fired %} · сработало{% endif %}</small></div>
+  <form method="post" action="{% url 'notifications:reminder_toggle' r.pk %}">{% csrf_token %}<button class="switch {% if r.enabled %}on{% endif %}" aria-label="Включить или выключить"><i></i></button></form>
+  <a class="mini" href="{% url 'notifications:reminder_edit' r.pk %}">✎</a><a class="mini" href="{% url 'notifications:reminder_delete' r.pk %}">🗑</a></div>
+ {% empty %}{% include 'partials/empty.html' with emoji='🔔' title='Напоминаний нет' text='Создайте напоминание — оно придёт в приложение и в браузер.' url='/notifications/reminders/add/' label='Создать' %}{% endfor %}</div>
+<div class="sec-head"><h2>История</h2><div class="row gap"><form method="post" action="{% url 'notifications:mark_read' %}">{% csrf_token %}<button class="linkbtn">Прочитано</button></form><form method="post" action="{% url 'notifications:clear' %}">{% csrf_token %}<button class="linkbtn">Очистить</button></form></div></div>
+<div class="card">{% for n in items %}<div class="item {% if n.read %}off{% endif %}"><span class="h-ic">{% if n.kind == 'focus' %}🎯{% else %}🔔{% endif %}</span><div class="grow"><b>{{ n.title }}</b><small class="muted">{{ n.message }}</small></div><small class="muted">{{ n.created_at|date:"j b H:i" }}</small></div>
+ {% empty %}<p class="muted center">Пока ничего нет.</p>{% endfor %}</div>
+{% endblock %}

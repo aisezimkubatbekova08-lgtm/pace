@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ h.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><a class="back" href="{% url 'habits:index' %}">‹</a><h1>{{ h.icon }} {{ h.name }}</h1><a class="mini" href="{% url 'habits:edit' h.pk %}">✎</a><a class="mini" href="{% url 'habits:delete' h.pk %}">🗑</a></div>
+<div class="dash-grid two">
+ <div class="card stat"><span class="stat-ic">🔥</span><div><b>{{ c.streak }}</b><small>текущая серия</small></div></div>
+ <div class="card stat"><span class="stat-ic">🏆</span><div><b>{{ c.best }}</b><small>лучшая серия</small></div></div>
+ <div class="card stat"><span class="stat-ic ok">✔</span><div><b>{{ c.total_days }}</b><small>дней выполнено</small></div></div>
+ <div class="card stat"><span class="stat-ic">📅</span><div><b>{{ c.week_done }}/{{ c.week_total }}</b><small>за 7 дней</small></div></div>
+</div>
+<p class="muted">Цель: {{ h.daily_goal }} {{ h.unit }} в день · {{ h.days_label }}</p>
+<h2 class="sec">История (35 дней)</h2>
+<div class="card"><div class="heat">
+ {% for d in hist %}
+  {% if d.state == 'off' %}<span class="cell off" title="{{ d.date|date:'j E' }}"></span>
+  {% else %}<form method="post" action="{% url 'habits:toggle' h.pk %}">{% csrf_token %}<input type="hidden" name="date" value="{{ d.date|date:'Y-m-d' }}"><input type="hidden" name="next" value="{{ request.path }}"><button class="cell {{ d.state }}" title="{{ d.date|date:'j E' }}: {{ d.count }}/{{ h.daily_goal }}">{{ d.date.day }}</button></form>{% endif %}
+ {% endfor %}
+</div><p class="muted legend"><i class="cell done"></i> выполнено <i class="cell part"></i> частично <i class="cell miss"></i> пропуск — нажмите на день, чтобы отметить или отменить</p></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Ещё{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Ещё</h1></div>
+<div class="more-grid">
+ <a class="card" href="{% url 'core:tasks' %}"><svg class="ic"><use href="#i-list"/></svg>Дела</a>
+ <a class="card" href="{% url 'goals:index' %}"><svg class="ic"><use href="#i-target"/></svg>Цели</a>
+ <a class="card" href="{% url 'mood:index' %}"><svg class="ic"><use href="#i-smile"/></svg>Настроение</a>
+ <a class="card" href="{% url 'garden:index' %}"><svg class="ic"><use href="#i-leaf"/></svg>Мой сад</a>
+ <a class="card" href="{% url 'themes:studio' %}"><svg class="ic"><use href="#i-palette"/></svg>Pace Studio</a>
+ <a class="card" href="{% url 'notifications:index' %}"><svg class="ic"><use href="#i-bell"/></svg>Уведомления</a>
+ <a class="card" href="{% url 'core:reflection' %}"><svg class="ic"><use href="#i-cal"/></svg>Итоги дня</a>
+ <a class="card" href="{% url 'accounts:profile' %}"><svg class="ic"><use href="#i-user"/></svg>Профиль</a>
+ <a class="card" href="{% url 'core:search' %}"><svg class="ic"><use href="#i-search"/></svg>Поиск</a>
+</div>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-block">Выйти</button></form>
+{% endblock %}

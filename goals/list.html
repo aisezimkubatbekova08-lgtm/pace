@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Цели{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Мои цели</h1><a class="fab-sm" href="{% url 'goals:add' %}" aria-label="Добавить цель"><svg class="ic"><use href="#i-plus"/></svg></a></div>
+{% for g in goals %}
+<a class="card goal" href="{% url 'goals:detail' g.pk %}"><span class="g-ic">{{ g.icon }}</span><div class="grow"><b>{{ g.title }}</b><div class="bar"><i data-w="{{ g.percent }}"></i></div><small class="muted">{{ g.done }} / {{ g.total }} этапов{% if g.deadline %} · до {{ g.deadline|date:"j E Y" }}{% endif %}</small></div><b>{{ g.percent }}%</b></a>
+{% empty %}{% include 'partials/empty.html' with emoji='🎯' title='Поставьте первую цель' text='Выучить язык, прочитать книги, подготовиться к экзаменам — разбейте на этапы.' url='/goals/add/' label='Новая цель' %}{% endfor %}
+{% endblock %}

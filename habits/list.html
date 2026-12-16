@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Привычки{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Привычки</h1><a class="fab-sm" href="{% url 'habits:add' %}" aria-label="Добавить привычку"><svg class="ic"><use href="#i-plus"/></svg></a></div>
+<a class="card hero" href="{% url 'garden:index' %}" title="Открыть сад"><div class="hero-sprout">🌱</div><div><b class="big">{{ top_streak }} {% if top_streak == 1 %}день{% else %}дней{% endif %}</b><div class="muted">твоя серия! Нажми — откроется сад 🌿</div></div></a>
+<div class="dash-grid two">
+ <div class="card"><small class="muted">Сегодня</small><div class="bar"><i data-w="{{ daily_pct }}"></i></div><b>{{ daily_pct }}%</b></div>
+ <div class="card"><small class="muted">За неделю</small><div class="bar"><i data-w="{{ weekly_pct }}"></i></div><b>{{ weekly_pct }}%</b></div>
+</div>
+<div class="sec-head"><h2>Мои привычки</h2><a href="{% url 'habits:add' %}">Добавить ＋</a></div>
+<div class="card">
+ {% for c in cards %}
+ <div class="item {% if c.done %}is-done{% endif %} {% if not c.scheduled_today %}off{% endif %}">
+  <span class="h-ic" style="background:{{ c.habit.color }}22">{{ c.habit.icon }}</span>
+  <a class="grow" href="{% url 'habits:detail' c.habit.pk %}"><b>{{ c.habit.name }}</b><small class="muted">{% if c.scheduled_today %}{{ c.count }} / {{ c.goal }} {{ c.habit.unit }}{% else %}сегодня отдых · {{ c.habit.days_label }}{% endif %} · 🔥 {{ c.streak }}</small></a>
+  {% if c.scheduled_today %}<form method="post" action="{% url 'habits:toggle' c.habit.pk %}">{% csrf_token %}<button class="check {% if c.done %}on{% endif %}" aria-label="Отметить" title="Нажмите ещё раз, чтобы отменить">{% if c.done %}✓{% elif c.count %}{{ c.count }}{% endif %}</button></form>{% endif %}
+ </div>
+ {% empty %}{% include 'partials/empty.html' with emoji='🌱' title='Привычек пока нет' text='Начните с одной маленькой — например, стакан воды утром.' url='/habits/add/' label='Создать привычку' %}{% endfor %}
+</div>
+<h2 class="sec">Награды</h2>
+<div class="badges">{% for b in badges %}<div class="card badge {% if not b.earned %}locked{% endif %}" title="{{ b.desc }}"><span>{{ b.emoji }}</span><b>{{ b.title }}</b><small class="muted">{{ b.desc }}</small></div>{% endfor %}</div>
+{% endblock %}

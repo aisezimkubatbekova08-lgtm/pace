@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Мой сад{% endblock %}
+{% block content %}
+<div class="page-head"><h1>🌿 Мой сад</h1></div>
+<div class="dash-grid three">
+ <div class="card stat col"><b>🌱 {{ g.balance }}</b><small>ростков</small></div>
+ <div class="card stat col"><b>Ур. {{ g.level }}</b><small>ещё {{ g.to_next }} до след.</small></div>
+ <div class="card stat col"><b>🌸 {{ g.blooming }}</b><small>цветёт</small></div>
+</div>
+<div class="bar"><i data-w="{{ g.level_pct }}"></i></div>
+
+<div class="scene">
+  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="ground">
+   <div class="plots">
+    {% for t in g.tiles %}
+     <button type="button" class="plot {% if t.bloomed %}bloom{% endif %} {% if t.prize %}prize{% endif %}" data-name="{{ t.name }}" data-emoji="{{ t.emoji }}" data-stage="{{ t.stage }}" data-growth="{{ t.p.growth }}" data-water="{% if not t.decor and not t.bloomed %}{% url 'garden:water' t.p.pk %}{% endif %}" aria-label="{{ t.name }}">
+      <span class="pl-emoji s{{ t.p.growth }}">{{ t.emoji }}</span>
+      {% if not t.decor %}<span class="grow-dots">{% for i in "12345" %}<i class="{% if forloop.counter <= t.p.growth %}on{% endif %}"></i>{% endfor %}</span>{% endif %}
+     </button>
+    {% endfor %}
+    {% if g.tiles|length < g.slots %}<a class="plot empty-plot" href="#shop" aria-label="Свободная грядка">＋</a>{% endif %}
+   </div>
+   {% if not g.tiles %}<p class="center scene-hint">Сад пока пуст — посадите первое растение внизу 🌱</p>{% endif %}
+  </div>
+</div>
+<p class="muted">Нажмите на растение, чтобы посмотреть и полить его. Ростки дают привычки (+1), задачи (+1), этапы целей (+1) и фокус-сессии (+2).</p>
+
+<h2 class="sec" id="shop">Магазин растений · {{ g.tiles|length }}/{{ g.slots }} грядок</h2>
+<div class="shop">{% for k in g.kinds %}
+ <form method="post" action="{% url 'garden:plant' %}" class="card shop-item {% if k.locked %}locked{% endif %}">{% csrf_token %}<input type="hidden" name="kind" value="{{ k.key }}"><span class="pl-emoji">{{ k.emoji }}</span><b>{{ k.name }}</b><small class="muted">{% if k.locked %}🔒 уровень {{ k.level }}{% else %}🌱 {{ k.cost }}{% if k.decor %} · декор{% endif %}{% endif %}</small><button class="btn btn-soft btn-sm" data-keep {% if k.locked or not k.affordable %}disabled{% endif %}>Посадить</button></form>{% endfor %}</div>
+
+<h2 class="sec">🏆 Награды за серии привычек</h2>
+<p class="muted">Держите привычку без пропусков — и получайте призы в сад и бонусные ростки.</p>
+<div class="badges">{% for m in g.milestones %}<div class="card badge {% if not m.earned %}locked{% endif %}"><span>{{ m.emoji }}</span><b>{{ m.days }} дней</b><small class="muted">{{ m.title }} · +{{ m.seeds }} 🌱</small>{% if m.earned %}<small class="ok-text">получено ✓</small>{% endif %}</div>{% endfor %}</div>
+<h2 class="sec">Достижения</h2>
+<div class="badges">{% for b in badges %}<div class="card badge {% if not b.earned %}locked{% endif %}"><span>{{ b.emoji }}</span><b>{{ b.title }}</b><small class="muted">{{ b.desc }}</small></div>{% endfor %}</div>
+
+<div id="sheet" class="sheet" hidden><div class="sheet-card"><button class="sheet-x" type="button" aria-label="Закрыть">×</button>
+ <div class="sheet-emoji" id="sh-emoji"></div><h3 id="sh-name"></h3><p class="muted" id="sh-stage"></p>
+ <form method="post" id="sh-form">{% csrf_token %}<button class="btn btn-primary btn-block" id="sh-water" data-keep>💧 Полить (−1 росток)</button></form></div></div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/garden.js' %}"></script>{% endblock %}

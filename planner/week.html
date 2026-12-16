@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Неделя{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Неделя</h1><a class="fab-sm" href="{% url 'planner:add' %}?date={{ selected|date:'Y-m-d' }}" aria-label="Добавить событие"><svg class="ic"><use href="#i-plus"/></svg></a></div>
+<div class="week-nav"><a class="btn btn-ghost btn-sm" href="?day={{ prev|date:'Y-m-d' }}">‹</a><span>{{ monday|date:"j b" }} — {{ sunday|date:"j b" }}</span><a class="btn btn-ghost btn-sm" href="?day={{ next|date:'Y-m-d' }}">›</a>{% if selected != today %}<a class="btn btn-ghost btn-sm" href="?day={{ today|date:'Y-m-d' }}">Сегодня</a>{% endif %}</div>
+<div class="days">
+ {% for d in days %}<a class="day {% if d.is_sel %}sel{% endif %} {% if d.is_today %}today{% endif %}" href="?day={{ d.date|date:'Y-m-d' }}"><small>{{ d.wd }}</small><b>{{ d.date.day }}</b>{% if d.count %}<i>{{ d.count }}</i>{% endif %}</a>{% endfor %}
+</div>
+<h2 class="sec">{{ selected|date:"l, j E" }}</h2>
+<div class="card timeline">
+ {% for o in items %}
+  <div class="tl-row"><div class="tl-time">{{ o.event.start_time|time:"H:i" }}<small>{{ o.event.end_time|time:"H:i" }}</small></div>
+   <div class="tl-card" style="--ev:{{ o.event.color }}"><div class="grow"><b>{{ o.event.title }}</b><small class="muted">{{ o.event.get_category_display }}{% if o.event.repeat == 'weekly' %} · 🔁 каждую неделю{% endif %}</small>{% if o.event.description %}<small>{{ o.event.description|truncatechars:80 }}</small>{% endif %}</div>
+    <a class="mini" href="{% url 'planner:edit' o.event.pk %}" aria-label="Изменить">✎</a><a class="mini" href="{% url 'planner:delete' o.event.pk %}" aria-label="Удалить">🗑</a></div></div>
+ {% empty %}{% include 'partials/empty.html' with emoji='🗓️' title='В этот день свободно' text='Запланируйте учёбу, прогулку или отдых.' %}{% endfor %}
+ <a class="btn btn-soft btn-block" href="{% url 'planner:add' %}?date={{ selected|date:'Y-m-d' }}">＋ Добавить дело</a>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/planner.js' %}"></script>{% endblock %}

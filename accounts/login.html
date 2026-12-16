@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Вход{% endblock %}
+{% block auth %}
+<div class="card auth-card"><img class="auth-logo" src="{% static 'images/logo.png' %}" alt="Pace"><h1>С возвращением</h1><p class="muted">Your Life, Your Rhythm</p>
+<form method="post" novalidate>{% csrf_token %}
+ {% if form.non_field_errors %}<div class="err">{{ form.non_field_errors }}</div>{% endif %}
+ {% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>{% endfor %}
+ <input type="hidden" name="next" value="{{ next }}">
+ <button class="btn btn-primary btn-block">Войти</button></form>
+<p class="muted center">Нет аккаунта? <a href="{% url 'accounts:register' %}">Регистрация</a></p></div>
+{% endblock %}

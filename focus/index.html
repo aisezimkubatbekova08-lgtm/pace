@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Фокус{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Режим фокуса</h1></div>
+<div class="card focus" id="focus" data-save="{% url 'focus:save' %}" data-csrf="{{ csrf_token }}">
+  <div class="mode-label" id="f-mode">Фокус</div>
+  <div class="timer-ring" data-c="565">
+    <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90"/><circle id="f-ring" class="ring-fg" cx="100" cy="100" r="90" stroke-dasharray="565" stroke-dashoffset="0"/></svg>
+    <div class="timer-text"><b id="f-time">25:00</b><small id="f-task-label">Выберите задачу</small></div>
+  </div>
+  <select id="f-task" class="input" aria-label="Задача для фокуса"><option value="">— Без привязки к задаче —</option>{% for t in tasks %}<option value="{{ t.pk }}" data-title="{{ t.title }}">{{ t.title }}</option>{% endfor %}</select>
+  <div class="row gap center-row">
+    <button class="btn btn-primary btn-lg" id="f-start">▶ Старт</button>
+    <button class="btn btn-ghost" id="f-pause" hidden>⏸ Пауза</button>
+    <button class="btn btn-ghost" id="f-reset">↺ Сброс</button>
+  </div>
+  <div class="chips center-row" id="f-presets"><button class="chip on" data-min="25" data-kind="focus">25 мин</button><button class="chip" data-min="45" data-kind="focus">45 мин</button><button class="chip" data-min="60" data-kind="focus">60 мин</button>
+    <span class="custom"><input class="input" type="number" id="f-custom" min="1" max="180" placeholder="мин" aria-label="Своё время"><button class="chip" id="f-custom-set">Задать</button></span></div>
+  <div class="chips center-row"><button class="chip" data-min="5" data-kind="short_break">☕ Перерыв 5</button><button class="chip" data-min="15" data-kind="long_break">🌿 Перерыв 15</button></div>
+  <p class="muted center" id="f-msg" aria-live="polite"></p>
+</div>
+<div class="dash-grid three">
+ <div class="card stat col"><b>{{ stats.count }}</b><small>сессий</small></div>
+ <div class="card stat col"><b>{{ stats.total_min }}</b><small>мин. всего</small></div>
+ <div class="card stat col"><b>{{ stats.week_min }}</b><small>мин. за 7 дн.</small></div>
+</div>
+<h2 class="sec">История сессий</h2>
+<div class="card">{% for s in history %}<div class="item"><span class="h-ic">{% if s.kind == 'focus' %}🎯{% else %}☕{% endif %}</span><div class="grow"><b>{{ s.get_kind_display }}</b><small class="muted">{{ s.task_title|default:"без задачи" }}</small></div><div class="time">{{ s.ended_at|date:"j b H:i" }}</div><b>{% widthratio s.actual_seconds 60 1 %} мин</b></div>{% empty %}{% include 'partials/empty.html' with emoji='⏳' title='Сессий пока нет' text='Запустите таймер — завершённые сессии появятся здесь.' %}{% endfor %}</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/focus.js' %}"></script>{% endblock %}

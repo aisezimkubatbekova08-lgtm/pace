@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Дела{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Дела</h1><a class="btn btn-primary btn-sm" href="{% url 'core:task_add' %}">＋ Новая</a></div>
+<div class="chips">
+ <a class="chip {% if f == 'today' %}on{% endif %}" href="?f=today">Сегодня</a>
+ <a class="chip {% if f == 'upcoming' %}on{% endif %}" href="?f=upcoming">Позже</a>
+ <a class="chip {% if f == 'nodate' %}on{% endif %}" href="?f=nodate">Без даты</a>
+ <a class="chip {% if f == 'done' %}on{% endif %}" href="?f=done">Выполнено</a>
+ <a class="chip {% if f == 'all' %}on{% endif %}" href="?f=all">Все</a>
+</div>
+<div class="card">
+ {% for t in tasks %}
+ <div class="item {% if t.done %}is-done{% endif %}">
+  <form method="post" action="{% url 'core:task_toggle' t.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="check {% if t.done %}on{% endif %}" aria-label="Отметить">{% if t.done %}✓{% endif %}</button></form>
+  <div class="grow"><a href="{% url 'core:task_edit' t.pk %}"><b>{{ t.title }}</b></a>{% if t.description %}<small class="muted">{{ t.description|truncatechars:60 }}</small>{% endif %}</div>
+  <span class="time">{% if t.due_date %}{{ t.due_date|date:"j b" }}{% endif %} {% if t.due_time %}{{ t.due_time|time:"H:i" }}{% endif %}</span>
+  <a class="mini" href="{% url 'core:task_delete' t.pk %}" aria-label="Удалить">🗑</a>
+ </div>
+ {% empty %}{% include 'partials/empty.html' with emoji='🌿' title='Здесь пока пусто' text='Добавьте задачу — и день станет понятнее.' url='/tasks/add/' label='Новая задача' %}{% endfor %}
+</div>
+{% endblock %}

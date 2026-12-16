@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Статистика</h1></div>
+<div class="chips" id="range"><button class="chip on" data-r="week">Неделя</button><button class="chip" data-r="month">Месяц</button><button class="chip" data-r="year">Год</button></div>
+<div id="st-loading" class="card center-card"><div class="spin"></div><p class="muted">Загружаем данные…</p></div>
+<div id="st-error" class="card err" hidden>Не удалось загрузить статистику. Проверьте соединение и обновите страницу.</div>
+<div id="st-empty" hidden>{% include 'partials/empty.html' with emoji='📊' title='Пока нечего показывать' text='Выполняйте задачи, отмечайте привычки и запускайте фокус — здесь появятся графики.' url='/home/' label='На главную' %}</div>
+<div id="st-body" hidden>
+ <div class="dash-grid two">
+  <div class="card stat"><span class="stat-ic ok">✔</span><div><b id="s-tasks">0</b><small>выполнено дел</small></div></div>
+  <div class="card stat"><span class="stat-ic">📈</span><div><b id="s-overall">—</b><small>общий прогресс</small></div></div>
+  <div class="card stat"><span class="stat-ic">⏱</span><div><b id="s-focus">0</b><small>мин. фокуса</small></div></div>
+  <div class="card stat"><span class="stat-ic">⭐</span><div><b id="s-best">—</b><small>продуктивный день</small></div></div>
+ </div>
+ <div class="dash-grid two"><div class="card stat col"><b id="s-trate">—</b><small>задачи, % выполнения</small></div><div class="card stat col"><b id="s-hrate">—</b><small>привычки, % выполнения</small></div></div>
+ <div class="card"><h3>Выполненные задачи</h3><div class="chart"><canvas id="c-tasks"></canvas></div></div>
+ <div class="card"><h3>Привычки</h3><div class="chart"><canvas id="c-habits"></canvas></div></div>
+ <div class="card"><h3>По дням недели</h3><div class="chart"><canvas id="c-week"></canvas></div></div>
+ <div class="card"><h3>Время концентрации (мин)</h3><div class="chart"><canvas id="c-focus"></canvas></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script src="{% static 'js/statistics.js' %}" data-url="{% url 'statistics:data' %}"></script>{% endblock %}
